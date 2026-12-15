@@ -4,7 +4,17 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useState, useEffect } from "react";
-import { Button, Input, Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Autocomplete, AutocompleteItem } from "@heroui/react";
+import {
+  Button,
+  Input,
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  Autocomplete,
+  AutocompleteItem,
+} from "@heroui/react";
 import { IIngredient, IIngredientPayload } from "../../types/ingredients.type";
 import { getUnits } from "../../services/units.service";
 import { IUnit } from "../../types/units.type";
@@ -25,7 +35,12 @@ interface IngredientFormProps {
   onSave: (data: IIngredientPayload) => void;
 }
 
-const IngredientForm = ({ isOpen, onClose, editingIngredient, onSave }: IngredientFormProps) => {
+const IngredientForm = ({
+  isOpen,
+  onClose,
+  editingIngredient,
+  onSave,
+}: IngredientFormProps) => {
   const [units, setUnits] = useState<IUnit[]>([]);
 
   useEffect(() => {
@@ -40,13 +55,19 @@ const IngredientForm = ({ isOpen, onClose, editingIngredient, onSave }: Ingredie
     if (isOpen) fetchUnits();
   }, [isOpen]);
 
-  const { control, handleSubmit, formState: { errors }, reset } = useForm<IngredientFormData>({
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm<IngredientFormData>({
     resolver: zodResolver(ingredientSchema),
     defaultValues: {
       name: editingIngredient?.name || "",
       unitId: editingIngredient?.unit.id || 1,
       lossFactor: parseFloat(editingIngredient?.lossFactor || "0"),
-    }
+      cost: editingIngredient?.cost || 0,
+    },
   });
 
   useEffect(() => {
@@ -62,7 +83,7 @@ const IngredientForm = ({ isOpen, onClose, editingIngredient, onSave }: Ingredie
         name: "",
         unitId: 1,
         lossFactor: 0,
-        cost: 0
+        cost: 0,
       });
     }
   }, [editingIngredient, reset]);
@@ -98,9 +119,11 @@ const IngredientForm = ({ isOpen, onClose, editingIngredient, onSave }: Ingredie
               control={control}
               render={({ field }) => (
                 <Autocomplete
-                  {...field}
+                  onBlur={field.onBlur}
                   selectedKey={field.value ? field.value.toString() : ""}
-                  onSelectionChange={(key) => field.onChange(key ? parseInt(key as string) : 1)}
+                  onSelectionChange={(key) =>
+                    field.onChange(key === null ? 1 : Number(key))
+                  }
                   label="Unidad"
                   errorMessage={errors.unitId?.message}
                   isInvalid={!!errors.unitId}
@@ -124,13 +147,15 @@ const IngredientForm = ({ isOpen, onClose, editingIngredient, onSave }: Ingredie
                   step="0.01"
                   label="Factor de Pérdida"
                   value={field.value.toString()}
-                  onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                  onChange={(e) =>
+                    field.onChange(parseFloat(e.target.value) || 0)
+                  }
                   errorMessage={errors.lossFactor?.message}
                   isInvalid={!!errors.lossFactor}
                 />
               )}
             />
-            
+
             <Controller
               name="cost"
               control={control}
@@ -141,9 +166,11 @@ const IngredientForm = ({ isOpen, onClose, editingIngredient, onSave }: Ingredie
                   step="0.01"
                   label="Costo"
                   value={field.value.toString()}
-                  onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
-                  errorMessage={errors.lossFactor?.message}
-                  isInvalid={!!errors.lossFactor}
+                  onChange={(e) =>
+                    field.onChange(parseFloat(e.target.value) || 0)
+                  }
+                  errorMessage={errors.cost?.message}
+                  isInvalid={!!errors.cost}
                 />
               )}
             />
