@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "https://api.pipicucu.vmdigitai.com/api/:path*",
+        destination: "https://pipicucu-backend.onrender.com/api/:path*",
       },
     ];
   },

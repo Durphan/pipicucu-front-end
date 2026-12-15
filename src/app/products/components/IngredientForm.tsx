@@ -106,7 +106,7 @@ const IngredientForm = ({ isOpen, onClose, editingIngredient, onSave }: Ingredie
                   isInvalid={!!errors.unitId}
                 >
                   {units.map((unit) => (
-                    <AutocompleteItem key={unit.id.toString()} textValue={unit.name}>
+                    <AutocompleteItem key={unit.id} textValue={unit.name}>
                       {unit.name}
                     </AutocompleteItem>
                   ))}
